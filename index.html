@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7C3AED" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tia Criativa Kids - Colorir Bíblico</title>
+  <style>
+    :root {
+      --primary: #7C3AED;
+      --primary-dark: #5B21B6;
+      --secondary: #EC4899;
+      --accent: #F59E0B;
+      --bg: #F3E8FF;
+      --card: #FFFFFF;
+      --text: #1F2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #E9D5FF 0%, #FCE7F3 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: #FFF;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: white;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.95);
+    }
+
+    /* Seletor de Gravuras */
+    .gallery-bar {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+    }
+
+    .gallery-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .thumb-card {
+      flex: 0 0 auto;
+      background: white;
+      border: 2.5px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .thumb-card.active {
+      border-color: var(--primary);
+      background: #F5F3FF;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.2);
+    }
+
+    .thumb-emoji {
+      font-size: 1.4rem;
+    }
+
+    .thumb-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    /* Área de Pintura */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .lesson-banner {
+      background: white;
+      border-radius: 14px;
+      padding: 8px 14px;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 5px solid var(--accent);
+    }
+
+    .lesson-info strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+    }
+
+    .lesson-info small {
+      font-size: 0.76rem;
+      color: #4B5563;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.18);
+      border: 4px solid #FFFFFF;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Barra de Ferramentas e Cores */
+    .controls-panel {
+      background: white;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 14px 18px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tools-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      border: 2px solid #E5E7EB;
+      background: #F9FAFB;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #374151;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .tool-btn.active {
+      border-color: var(--secondary);
+      background: #FDF2F8;
+      color: var(--secondary);
+    }
+
+    .brush-sizes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F3F4F6;
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: #4B5563;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .size-dot.active {
+      background: var(--primary);
+      border-color: #C4B5FD;
+      transform: scale(1.15);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.18);
+      outline: 3px solid var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #6B7280;
+      padding: 6px;
+      background: #FFFFFF;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎨</div>
+      <div>
+        <h1>Tia Criativa Kids</h1>
+        <span>Lições Bíblicas & Colorir</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="btnInstall" style="display:none;">📲 Instalar</button>
+      <button class="btn-icon" onclick="downloadArt()">💾 Salvar</button>
+    </div>
+  </header>
+
+  <div class="gallery-bar" id="galleryBar"></div>
+
+  <main>
+    <div class="lesson-banner">
+      <div class="lesson-info">
+        <strong id="lessonTitle">A Arca de Noé</strong>
+        <small id="lessonVerse">Gênesis 7:1 - Deus cuidou de Noé e dos animais.</small>
+      </div>
+      <span style="font-size:1.5rem;" id="lessonIcon">🚢</span>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="paintCanvas" width="800" height="800"></canvas>
+    </div>
+  </main>
+
+  <div class="controls-panel">
+    <div class="tools-row">
+      <button class="tool-btn active" id="toolBucket" onclick="setTool('bucket')">
+        <span>🪣</span>Balde
+      </button>
+      <button class="tool-btn" id="toolBrush" onclick="setTool('brush')">
+        <span>🖌️</span>Pincel
+      </button>
+      <button class="tool-btn" id="toolEraser" onclick="setTool('eraser')">
+        <span>🧽</span>Borracha
+      </button>
+      <button class="tool-btn" onclick="undoAction()">
+        <span>↩️</span>Desfazer
+      </button>
+      <button class="tool-btn" onclick="clearDrawing()">
+        <span>🗑️</span>Limpar
+      </button>
+    </div>
+
+    <div class="tools-row" id="brushSizeRow" style="display:none;">
+      <span style="font-size:0.78rem; font-weight:700; color:#4B5563;">Tamanho do traço:</span>
+      <div class="brush-sizes">
+        <div class="size-dot" style="width:12px;height:12px;" onclick="setBrushSize(8, this)"></div>
+        <div class="size-dot active" style="width:18px;height:18px;" onclick="setBrushSize(16, this)"></div>
+        <div class="size-dot" style="width:26px;height:26px;" onclick="setBrushSize(28, this)"></div>
+      </div>
+    </div>
+
+    <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+
+  <footer>
+    Desenvolvido por <a href="https://carlamitertech.com.br" target="_blank">Carlamitertech</a> • Tia Criativa Kids
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. BANCO DE GRAVURAS BÍBLICAS (SVG VETORIAL)
+    // ==========================================
+    const DRAWINGS = [
+      {
+        id: 'arca',
+        title: 'Arca de Noé',
+        emoji: '🚢',
+        verse: 'Gênesis 7:1 - Deus protegeu Noé e todos os bichinhos.',
+        svg: `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#FFFFFF"/>
+          <!-- Sol -->
+          <circle cx="660" cy="140" r="65" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <line x1="660" y1="35" x2="660" y2="60" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <line x1="660" y1="220" x2="660" y2="245" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <line x1="555" y1="140" x2="580" y2="140" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <line x1="740" y1="140" x2="765" y2="140" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <!-- Nuvem -->
+          <path d="M130 180 C100 180 85 155 100 135 C105 105 145 95 170 115 C195 95 240 110 240 140 C265 145 265 180 235 180 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <!-- Arco-íris -->
+          <path d="M140 440 A260 260 0 0 1 660 440" fill="none" stroke="#111111" stroke-width="10"/>
+          <path d="M180 440 A220 220 0 0 1 620 440" fill="none" stroke="#111111" stroke-width="10"/>
+          <path d="M220 440 A180 180 0 0 1 580 440" fill="none" stroke="#111111" stroke-width="10"/>
+          <!-- Cabine da Arca -->
+          <rect x="260" y="310" width="280" height="130" rx="15" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <polygon points="235,310 400,220 565,310" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <!-- Janelas -->
+          <circle cx="330" cy="375" r="28" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <circle cx="470" cy="375" r="28" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <!-- Casco da Arca -->
+          <path d="M130 440 L670 440 L600 610 L200 610 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <line x1="165" y1="525" x2="635" y2="525" stroke="#111111" stroke-width="10"/>
+          <!-- Ondas do Mar -->
+          <path d="M40 610 Q110 575 180 610 T320 610 T460 610 T600 610 T760 610 L760 760 L40 760 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <path d="M110 680 Q170 655 230 680" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
+          <path d="M480 690 Q540 665 600 690" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'pomba',
+        title: 'Pomba da Paz',
+        emoji: '🕊️',
+        verse: 'Gênesis 8:11 - A pomba trouxe o ramo de oliveira!',
+        svg: `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#FFFFFF"/>
+          <!-- Corações decorativos -->
+          <path d="M170 210 C170 180 130 180 130 210 C130 240 170 265 170 265 C170 265 210 240 210 210 C210 180 170 180 170 210 Z" fill="#FFFFFF" stroke="#111111" stroke-width="9"/>
+          <path d="M630 190 C630 165 595 165 595 190 C595 215 630 235 630 235 C630 235 665 215 665 190 C665 165 630 165 630 190 Z" fill="#FFFFFF" stroke="#111111" stroke-width="9"/>
+          <!-- Corpo da Pomba -->
+          <path d="M230 450 C210 360 280 280 360 300 C390 230 470 220 500 280 C530 290 545 320 525 350 C520 430 450 510 330 510 L210 570 L245 485 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <!-- Asa -->
+          <path d="M350 360 C270 260 170 280 160 340 C200 355 230 375 260 400 C295 425 335 420 350 360 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <!-- Olho e Bico -->
+          <circle cx="475" cy="295" r="10" fill="#111111"/>
+          <polygon points="528,300 575,315 526,330" fill="#FFFFFF" stroke="#111111" stroke-width="9" stroke-linejoin="round"/>
+          <!-- Ramo de Oliveira -->
+          <path d="M555 315 Q620 360 660 440" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
+          <ellipse cx="605" cy="340" rx="22" ry="12" transform="rotate(-30 605 340)" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+          <ellipse cx="640" cy="385" rx="22" ry="12" transform="rotate(-25 640 385)" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+          <ellipse cx="595" cy="395" rx="22" ry="12" transform="rotate(35 595 395)" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+          <!-- Nuvem Base -->
+          <path d="M180 680 C140 680 125 635 160 615 C175 570 245 565 275 600 C315 565 395 570 420 605 C465 575 535 585 555 620 C595 630 590 680 545 680 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+        </svg>`
+      },
+      {
+        id: 'jonas',
+        title: 'Jonas e o Peixe',
+        emoji: '🐋',
+        verse: 'Jonas 1:17 - Deus preparou um grande peixe para salvar Jonas.',
+        svg: `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#FFFFFF"/>
+          <!-- Esguicho de água -->
+          <path d="M400 240 C380 160 320 140 300 180" fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <path d="M400 240 C420 160 480 140 500 180" fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <path d="M400 240 L400 130" fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+          <!-- Corpo da Baleia / Grande Peixe -->
+          <path d="M170 460 C170 300 320 240 460 240 C580 240 640 330 640 450 C640 550 540 590 400 590 C250 590 170 540 170 460 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <!-- Cauda -->
+          <path d="M175 450 L85 370 C70 410 85 450 115 465 C85 480 70 520 85 560 L175 480 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <!-- Barriga com listras -->
+          <path d="M230 510 Q420 490 610 515" fill="none" stroke="#111111" stroke-width="9"/>
+          <line x1="310" y1="505" x2="310" y2="585" stroke="#111111" stroke-width="8"/>
+          <line x1="390" y1="502" x2="390" y2="590" stroke="#111111" stroke-width="8"/>
+          <line x1="470" y1="505" x2="470" y2="585" stroke="#111111" stroke-width="8"/>
+          <!-- Nadadeira Lateral -->
+          <path d="M360 440 C320 470 320 520 370 530 C395 505 395 465 360 440 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <!-- Olho Feliz -->
+          <circle cx="535" cy="390" r="18" fill="#FFFFFF" stroke="#111111" stroke-width="9"/>
+          <circle cx="540" cy="388" r="7" fill="#111111"/>
+          <!-- Ondas -->
+          <path d="M40 600 Q120 565 200 600 T360 600 T520 600 T680 600 L760 600 L760 760 L40 760 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+        </svg>`
+      },
+      {
+        id: 'criacao',
+        title: 'A Criação',
+        emoji: '🌍',
+        verse: 'Gênesis 1:1 - No princípio criou Deus os céus e a terra.',
+        svg: `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#FFFFFF"/>
+          <!-- Estrelas -->
+          <polygon points="150,110 165,145 200,150 175,175 180,210 150,192 120,210 125,175 100,150 135,145" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+          <polygon points="650,120 662,148 692,152 670,172 675,202 650,186 625,202 630,172 608,152 638,148" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+          <!-- Globo Terrestre -->
+          <circle cx="400" cy="430" r="220" fill="#FFFFFF" stroke="#111111" stroke-width="11"/>
+          <!-- Continentes -->
+          <path d="M260 280 C310 270 350 310 335 360 C320 400 365 420 350 470 C335 520 270 530 245 480 C220 420 215 320 260 280 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <path d="M460 260 C520 275 570 330 560 400 C550 460 495 470 475 430 C455 390 420 330 460 260 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <path d="M440 520 C480 500 540 520 530 570 C495 605 430 595 440 520 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <!-- Coroa / Brilho Superior -->
+          <path d="M330 165 L360 115 L400 155 L440 115 L470 165 Z" fill="#FFFFFF" stroke="#111111" stroke-width="9" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'davi',
+        title: 'Harpa de Davi',
+        emoji: '👑',
+        verse: 'Salmos 23:1 - O Senhor é o meu pastor e nada me faltará.',
+        svg: `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#FFFFFF"/>
+          <!-- Coroa Real -->
+          <polygon points="240,250 275,130 340,200 400,110 460,200 525,130 560,250" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <rect x="240" y="250" width="320" height="45" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+          <circle cx="400" cy="272" r="12" fill="#FFFFFF" stroke="#111111" stroke-width="7"/>
+          <circle cx="310" cy="272" r="10" fill="#FFFFFF" stroke="#111111" stroke-width="7"/>
+          <circle cx="490" cy="272" r="10" fill="#FFFFFF" stroke="#111111" stroke-width="7"/>
+          <!-- Harpa -->
+          <path d="M260 360 C260 330 300 330 300 360 L300 630 L520 630 L520 675 L240 675 L240 630 L260 630 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M300 365 C370 340 440 410 530 390 C555 385 565 415 545 430 L495 630 L455 630 L500 435 C425 445 365 390 300 405 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+          <!-- Cordas da Harpa -->
+          <line x1="340" y1="398" x2="340" y2="630" stroke="#111111" stroke-width="7"/>
+          <line x1="380" y1="408" x2="380" y2="630" stroke="#111111" stroke-width="7"/>
+          <line x1="420" y1="422" x2="420" y2="630" stroke="#111111" stroke-width="7"/>
+          <line x1="460" y1="432" x2="460" y2="630" stroke="#111111" stroke-width="7"/>
+        </svg>`
+      }
+    ];
+
+    // ==========================================
+    // 2. PALETA DE CORES INFANTIL
+    // ==========================================
+    const COLORS = [
+      '#EF4444', '#F97316', '#F59E0B', '#FACC15',
+      '#84CC16', '#22C55E', '#10B981', '#06B6D4',
+      '#3B82F6', '#6366F1', '#8B5CF6', '#EC4899',
+      '#F43F5E', '#A16207', '#78350F', '#1F2937'
+    ];
+
+    let currentDrawingIndex = 0;
+    let currentColor = COLORS[0];
+    let currentTool = 'bucket';
+    let brushSize = 16;
+    let isDrawing = false;
+    let historyStack = [];
+
+    const canvas = document.getElementById('paintCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    // Inicializar Galeria
+    function initGallery() {
+      const bar = document.getElementById('galleryBar');
+      bar.innerHTML = '';
+      DRAWINGS.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${idx === currentDrawingIndex ? 'active' : ''}`;
+        card.innerHTML = `<span class="thumb-emoji">${item.emoji}</span><span class="thumb-title">${item.title}</span>`;
+        card.onclick = () => selectDrawing(idx);
+        bar.appendChild(card);
+      });
+    }
+
+    // Inicializar Paleta
+    function initPalette() {
+      const grid = document.getElementById('paletteGrid');
+      grid.innerHTML = '';
+      COLORS.forEach((hex, idx) => {
+        const swatch = document.createElement('div');
+        swatch.className = `color-swatch ${idx === 0 ? 'active' : ''}`;
+        swatch.style.backgroundColor = hex;
+        swatch.onclick = () => {
+          document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+          swatch.classList.add('active');
+          currentColor = hex;
+          if (currentTool === 'eraser') setTool('brush');
+        };
+        grid.appendChild(swatch);
+      });
+    }
+
+    // Carregar Gravura no Canvas (com persistência em localStorage)
+    function selectDrawing(index) {
+      currentDrawingIndex = index;
+      historyStack = [];
+      initGallery();
+
+      const item = DRAWINGS[index];
+      document.getElementById('lessonTitle').textContent = item.title;
+      document.getElementById('lessonVerse').textContent = item.verse;
+      document.getElementById('lessonIcon').textContent = item.emoji;
+
+      const savedData = localStorage.getItem(`tiacriativa_art_${item.id}`);
+      if (savedData) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          saveHistory();
+        };
+        img.src = savedData;
+      } else {
+        renderCleanSVG(item.svg);
+      }
+    }
+
+    function renderCleanSVG(svgString) {
+      const img = new Image();
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        saveHistory();
+        persistArt();
+      };
+      img.src = url;
+    }
+
+    function saveHistory() {
+      if (historyStack.length > 12) historyStack.shift();
+      historyStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    function undoAction() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prev = historyStack[historyStack.length - 1];
+        ctx.putImageData(prev, 0, 0);
+        persistArt();
+      }
+    }
+
+    function clearDrawing() {
+      localStorage.removeItem(`tiacriativa_art_${DRAWINGS[currentDrawingIndex].id}`);
+      renderCleanSVG(DRAWINGS[currentDrawingIndex].svg);
+    }
+
+    function persistArt() {
+      try {
+        const id = DRAWINGS[currentDrawingIndex].id;
+        localStorage.setItem(`tiacriativa_art_${id}`, canvas.toDataURL('image/png'));
+      } catch (e) {}
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      if (tool === 'bucket') document.getElementById('toolBucket').classList.add('active');
+      if (tool === 'brush') document.getElementById('toolBrush').classList.add('active');
+      if (tool === 'eraser') document.getElementById('toolEraser').classList.add('active');
+
+      document.getElementById('brushSizeRow').style.display =
+        (tool === 'brush' || tool === 'eraser') ? 'flex' : 'none';
+    }
+
+    function setBrushSize(size, el) {
+      brushSize = size;
+      document.querySelectorAll('.size-dot').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ==========================================
+    // 3. ALGORITMO FLOOD FILL (BALDE DE TINTA)
+    // ==========================================
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
+    }
+
+    function floodFill(startX, startY, fillHex) {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+      const width = canvas.width;
+      const height = canvas.height;
+
+      const startPos = (startY * width + startX) * 4;
+      const targetR = data[startPos];
+      const targetG = data[startPos + 1];
+      const targetB = data[startPos + 2];
+
+      // Não pintar sobre o contorno preto
+      if (targetR < 45 && targetG < 45 && targetB < 45) return;
+
+      const [fillR, fillG, fillB] = hexToRgb(fillHex);
+      if (targetR === fillR && targetG === fillG && targetB === fillB) return;
+
+      const tolerance = 38;
+      const matchColor = (pos) => {
+        return (
+          Math.abs(data[pos] - targetR) <= tolerance &&
+          Math.abs(data[pos + 1] - targetG) <= tolerance &&
+          Math.abs(data[pos + 2] - targetB) <= tolerance
+        );
+      };
+
+      const stack = [[startX, startY]];
+      const visited = new Uint8Array(width * height);
+
+      while (stack.length > 0) {
+        const [x, y] = stack.pop();
+        const idx = y * width + x;
+        if (visited[idx]) continue;
+
+        const pos = idx * 4;
+        if (!matchColor(pos)) continue;
+
+        visited[idx] = 1;
+        data[pos] = fillR;
+        data[pos + 1] = fillG;
+        data[pos + 2] = fillB;
+        data[pos + 3] = 255;
+
+        if (x > 0) stack.push([x - 1, y]);
+        if (x < width - 1) stack.push([x + 1, y]);
+        if (y > 0) stack.push([x, y - 1]);
+        if (y < height - 1) stack.push([x, y + 1]);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      saveHistory();
+      persistArt();
+    }
+
+    // Eventos de Toque e Mouse
+    function getCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.floor(((clientX - rect.left) / rect.width) * canvas.width),
+        y: Math.floor(((clientY - rect.top) / rect.height) * canvas.height)
+      };
+    }
+
+    function handleStart(e) {
+      e.preventDefault();
+      const { x, y } = getCoords(e);
+
+      if (currentTool === 'bucket') {
+        floodFill(x, y, currentColor);
+        return;
+      }
+
+      isDrawing = true;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = brushSize;
+      ctx.strokeStyle = currentTool === 'eraser' ? '#FFFFFF' : currentColor;
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+
+    function handleMove(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const { x, y } = getCoords(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+
+    function handleEnd() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.closePath();
+      saveHistory();
+      persistArt();
+    }
+
+    canvas.addEventListener('mousedown', handleStart);
+    canvas.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleEnd);
+
+    canvas.addEventListener('touchstart', handleStart, { passive: false });
+    canvas.addEventListener('touchmove', handleMove, { passive: false });
+    canvas.addEventListener('touchend', handleEnd);
+
+    // Exportar Arte como PNG
+    function downloadArt() {
+      const link = document.createElement('a');
+      link.download = `TiaCriativaKids_${DRAWINGS[currentDrawingIndex].id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // ==========================================
+    // 4. PWA INLINE (MANIFEST + SERVICE WORKER)
+    // ==========================================
+    const manifestData = {
+      name: 'Tia Criativa Kids - Colorir Bíblico',
+      short_name: 'Tia Criativa',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#F3E8FF',
+      theme_color: '#7C3AED',
+      icons: [
+        {
+          src: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%237C3AED%22/><text y=%22.9em%22 font-size=%2275%22 x=%2212%22>🎨</text></svg>',
+          sizes: '512x512',
+          type: 'image/svg+xml'
+        }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'tia-criativa-v1';
+        self.addEventListener('install', e => {
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            caches.match(e.request).then(res => res || fetch(e.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btnInstall').style.display = 'flex';
+    });
+
+    document.getElementById('btnInstall').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('btnInstall').style.display = 'none';
+    });
+
+    // Iniciar App
+    initPalette();
+    selectDrawing(0);
+  </script>
+</body>
+</html>
